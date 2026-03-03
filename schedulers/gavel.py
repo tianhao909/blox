@@ -5,8 +5,12 @@ from operator import getitem
 
 from typing import Optional
 
-from policy import Policy, PolicyWithPacking
-from proportional import ProportionalPolicy
+from .policy import Policy, PolicyWithPacking
+from .proportional import ProportionalPolicy
+import pdb
+
+# import numpy as np
+
 
 
 class Gavel(SchedulingPolicy):
@@ -23,11 +27,20 @@ class Gavel(SchedulingPolicy):
             self.solver = kwargs["solver"]
         except KeyError:
             print("Solver not provided to Gavel")
-        self._max_min_fairness_perf_policy = MaxMinFairnessPolicyWithPerf(self.solver)
+        # self._max_min_fairness_perf_policy = MaxMinFairnessPolicyWithPerf(self.solver)
+        self.solver = 'ECOS' # fth
+        self._max_min_fairness_perf_policy = MaxMinFairnessPolicyWithPerf(self.solver) # fth
 
+    # def schedule(
+    #     self,
+    #     job_dict: dict,
+    #     node_info: dict,
+    #     gpu_df: pd.DataFrame,
+    #     global_placement_policy: Optional[str] = None,
+    # ) -> dict:
     def schedule(
         self,
-        job_dict: dict,
+        job_dict_fth: dict,
         node_info: dict,
         gpu_df: pd.DataFrame,
         global_placement_policy: Optional[str] = None,
@@ -39,7 +52,11 @@ class Gavel(SchedulingPolicy):
         priority_weights = dict()
         unflattened_throughputs = dict()
 
+        pdb.set_trace() # fth
         cluster_spec = gpu_df.GPU_type.value_counts().to_dict()
+        print(f'fth cluster_spec: {cluster_spec}')
+        
+        job_dict = job_dict_fth.active_jobs # fth
 
         for jid in job_dict.keys():
             job_throughputs[jid] = job_dict[jid]["throughput"]

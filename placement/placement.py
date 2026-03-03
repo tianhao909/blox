@@ -134,7 +134,7 @@ class JobPlacement(object):
                 if found:
                     launched_job_ids.append(job_id)
                     job_to_launch[job_id] = placement
-                    active_jobs[jid]["running_accel"] = gpu_preference
+                    active_jobs[job_id]["running_accel"] = gpu_preference
                     mark_gpu_in_use(gpu_df, placement, job_id)
                 else:
                     break
@@ -230,16 +230,16 @@ class JobPlacement(object):
             if len(free_gpus[node]) == numGPUs_needed:
                 # found a perfect match
                 return (free_gpus[node], True)
-        # if we don't find an exact match find a node more GPUs
-        # find the mode with min more GPUs then needed
+        # if we don't find a perfect match, find a node with more GPUs.
+        # find the node with min more GPUs than needed
         min_more_GPUs = 256  # random large enough number
         node_with_min_more_GPUs = None
         for node in free_gpus:
             if len(free_gpus[node]) >= numGPUs_needed:
-                # found a node with more GPUs then needed
+                # found a node with more GPUs than needed
                 if min_more_GPUs > len(free_gpus[node]):
                     min_more_GPUs = len(free_gpus[node])
-                    node_with_min_moRE_gpUs = node
+                    node_with_min_more_GPUs = node
         if node_with_min_more_GPUs is not None:
             # only extracting the GPUs we need
             return (free_gpus[node_with_min_more_GPUs][:numGPUs_needed], True)
@@ -322,7 +322,7 @@ def find_free_GPUs_by_type(gpu_df: pd.DataFrame, gpu_type: str) -> dict:
     Find free nodeID's which have free GPUs of specific type
 
     Args:
-    gpu_df : DataFrame consiting the information about GPUs
+    gpu_df : DataFrame consisting the information about GPUs
     Returns:
     dict : {Node_ID : [list of free GPUs]}
     """

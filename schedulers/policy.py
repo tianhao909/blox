@@ -4,7 +4,10 @@ sys.path.append(os.path.dirname(os.path.dirname(os.path.realpath(__file__))))
 import cvxpy as cp
 import numpy as np
 
-import job_id_pair
+# import job_id_pair
+# from .job_id_pair import JobIdPair
+from schedulers.job_id_pair import JobIdPair
+
 
 class Policy:
 

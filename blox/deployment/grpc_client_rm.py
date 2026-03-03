@@ -15,6 +15,7 @@ import rm_pb2
 
 import simulator_pb2
 import simulator_pb2_grpc
+import pdb
 
 
 class ResourceManagerComm(object):
@@ -122,6 +123,7 @@ class ResourceManagerComm(object):
         Returns:
             None
         """
+        # pdb.set_trace() # fth
         # TODO: Multithread this
         print("In terminate simulation")
         print("job id list {}".format(job_id_list))

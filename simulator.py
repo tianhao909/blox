@@ -22,6 +22,7 @@ from blox.deployment.grpc_stubs import rm_pb2_grpc
 from blox.deployment.grpc_stubs import simulator_pb2
 from blox.deployment.grpc_stubs import simulator_pb2_grpc
 import traceback
+import pdb
 
 
 class SimulatorRunner(simulator_pb2_grpc.SimServerServicer):
@@ -53,6 +54,7 @@ class SimulatorRunner(simulator_pb2_grpc.SimServerServicer):
         num_jobs_default=0,
         exp_prefix="test",
     ):
+        # pdb.set_trace() # fth
         self.cluster_job_log = cluster_job_log
         self.list_jobs_per_hour = list_jobs_per_hour
         self.job_ids_to_track = job_ids_to_track
@@ -425,6 +427,7 @@ def launch_server(args) -> grpc.Server:
     """
     Launches the server
     """
+    # pdb.set_trace() # fth
     server = grpc.server(futures.ThreadPoolExecutor(max_workers=1))
 
     simulator_pb2_grpc.add_SimServerServicer_to_server(
@@ -452,6 +455,7 @@ def launch_server(args) -> grpc.Server:
 if __name__ == "__main__":
     args = parse_args(argparse.ArgumentParser(description="Arguments for simulation"))
     try:
+        # pdb.set_trace() # fth
         server = launch_server(args)
         server.wait_for_termination()
     except KeyboardInterrupt:

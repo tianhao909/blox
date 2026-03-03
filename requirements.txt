@@ -1,0 +1,6 @@
+grpcio
+matplotlib
+pandas==1.3.0
+grpcio-tools
+protobuf==4.21.1 
+numpy==1.26.4

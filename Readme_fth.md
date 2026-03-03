@@ -92,13 +92,13 @@ pip install pandas==1.3.0
 pip install grpcio-tools
 ```
 
-
+pip install -r requirements.txt -i https://mirrors.aliyun.com/pypi/simple/
 
  fth 安装创建一个新的 Conda 环境
 conda create -n fth_blox python=3.9 
 conda activate fth_blox
 ```
-pip install grpcio
+pip install grpcio 
 pip install matplotlib
 pip install pandas==1.3.0
 pip install grpcio-tools
