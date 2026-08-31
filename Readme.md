@@ -1,196 +1,440 @@
-# Blox
-This repository contains the source code implementation of the Eurosys 2024 paper "Blox: A Modular Toolkit for Deep Learning Schedulers". This work was done as part of Microsoft Research's [Project Fiddle](https://https://aka.ms/msr-fiddle). This source code is available under the [MIT License](LICENSE.txt).
+<!-- badges -->
+<p align="center">
+  <a href="https://github.com/msr-fiddle/blox"><img src="https://img.shields.io/badge/GitHub-msr--fiddle%2Fblox-blue?logo=github" alt="GitHub"></a>
+  <a href="LICENSE.txt"><img src="https://img.shields.io/badge/License-MIT-green.svg" alt="License: MIT"></a>
+  <img src="https://img.shields.io/badge/Python-3.8%2B-blue?logo=python" alt="Python 3.8+">
+  <img src="https://img.shields.io/badge/EuroSys-2024-orange" alt="EuroSys 2024">
+  <a href="Readme_zh.md"><img src="https://img.shields.io/badge/lang-中文-red" alt="中文"></a>
+</p>
 
-Blox provides a modular framework for implementing deep learning research schedulers. Blox provides modular abstractions which can be easily swapped/modified to enable researchers to implement novel scheduling and placement policies.
+# Blox: A Modular Toolkit for Deep Learning Schedulers
 
-### Abstraction Provided
-* Job Admission Policy - Allows researchers to implement any admission policy and provides an interface to accept jobs.
-* Cluster Management - Handle addition or deletion of available nodes.
-* Job Scheduling Policy - Implement scheduling policy, i.e., deciding which jobs to run.
-* Job Placement Policy - Implement Placement policy, i.e., deciding which specific GPUs to run a job.
-* Job Launch and Preemption - Launch/Preempt specific jobs on any node in the cluster.
-* Metric Collection - Collect any metric that are needed to make informed placement or launch decisions.
+> **Paper:** *Blox: A Modular Toolkit for Deep Learning Schedulers* — EuroSys 2024
+> Saurabh Agarwal (UW-Madison), Amar Phanishayee (MSR), Shivaram Venkataraman (UW-Madison)
+> Part of Microsoft Research's [Project Fiddle](https://aka.ms/msr-fiddle)
 
-### Using blox
+Blox is a **modular, composable framework** for building, comparing, and prototyping deep learning cluster schedulers. By decomposing schedulers into seven swappable abstractions, Blox enables researchers to implement new policies with **minimal code changes** (often < 300 LOC) and evaluate them via built-in simulation or real cluster deployment.
 
-Components of blox are designed to be easily swappable based on different objective. However, from experience, most of existing deep learning schedulers can be implemented by adding a new scheduling policy and modifying the placement.
+---
 
+## Table of Contents
 
-### Blox Simulator 
+- [Architecture](#architecture)
+- [Key Abstractions](#key-abstractions)
+- [Implemented Schedulers](#implemented-schedulers)
+- [Installation](#installation)
+- [Quick Start — Simulation Mode](#quick-start--simulation-mode)
+- [Experiment Reproduction (Paper Figures)](#experiment-reproduction-paper-figures)
+- [Advanced Usage](#advanced-usage)
+- [Project Structure](#project-structure)
+- [FAQ](#faq)
+- [Citation](#citation)
+- [License](#license)
 
-For large scale experiments it is often the practise to simulate how a policy will behave under different loads. Blox also provides a built in simulator for this case. 
-Simulator for blox is implemented in _simulator.py_. Researchers can configure the load values, load arrival patterns.
+---
 
+## Architecture
 
-### Blox utilities
-
-Blox already has several plotting and metric parsing utilities. Based on configurations, blox will automatically output metrics like Job Completion Time and Job Completion CDFs. 
-
-### Writing a simulator in Blox
-
-For implementing a new scheduler in Blox, a user first needs to determine in what part of the scheduler do they want to modify. 
-
-Once the user has determined the specific location of their contribution. They can look at the following guide to determine, what code do they need to modidy. 
-- Following is the location of files - 
-- Scheduling Policy - /schedulers
-- Placement Policy - /placement
-- Workload Policy - /workload
-- :Admission Policy - /admission_control
-
-
-For an example users should look at `las_scheduler.py` which implements Least Attained Service scheduler.
-
-### Running Blox
-
-Blox has two modes for running. One real cluster workload and second simulator. 
-
-##### Simulation Mode
-
-The simplest way to get started with Blox is in simulation mode. 
-
-The following code will run LAS scheduling policy in simulation mode on the Philly Trace with jobs sent with load average of 1.0
-
-On one terminal launch - 
+Blox decomposes a DL scheduler into **seven pluggable abstractions** connected in a round-based scheduling loop. The CentralScheduler orchestrates all decisions, while WorkerManagers execute jobs on each node and a BloxClientLibrary collects application-level metrics.
 
 ```
-PROTOCOL_BUFFERS_PYTHON_IMPLEMENTATION=python python simulator_simple.py --cluster-job-log ./cluster_job_log --sim-type trace-synthetic --jobs-per-hour 1 --exp-prefix test
+┌─────────────────────────────────────────────────────────────────┐
+│                      CentralScheduler                           │
+│                                                                 │
+│  ┌──────────┐   ┌──────────┐   ┌──────────┐   ┌────────────┐  │
+│  │   Job     │──▶│   Job    │──▶│   Job    │──▶│ Job Launch  │  │
+│  │ Admission │   │Scheduling│   │Placement │   │ & Preempt   │  │
+│  │  Policy   │   │  Policy  │   │  Policy  │   │             │  │
+│  └──────────┘   └──────────┘   └──────────┘   └─────┬───────┘  │
+│        ▲              ▲              ▲               │          │
+│        │         ┌────┴────┐         │               │          │
+│        └─────────│  Metric │─────────┘               │          │
+│                  │Collector│                          │          │
+│                  └────┬────┘                          │          │
+│                       ▲                              │          │
+│                  ┌────┴────┐                         │          │
+│                  │ Cluster │                         │          │
+│                  │ Manager │                         │          │
+│                  └─────────┘                         │          │
+└──────────────────────────────────────────────────────┼──────────┘
+                                               gRPC   │
+                      ┌────────────────────────────────┘
+                      ▼
+        ┌─────────────────────────┐
+        │    WorkerManager (×N)   │
+        │  ┌─────┐ ┌─────┐       │
+        │  │ GPU │ │ GPU │ ...   │
+        │  └──┬──┘ └──┬──┘       │
+        │     │       │          │
+        │  ┌──┴───────┴──┐      │
+        │  │BloxClient   │      │
+        │  │   Library   │      │
+        │  └─────────────┘      │
+        └─────────────────────────┘
 ```
 
-On the second terminal launch - 
+---
 
-```
-PROTOCOL_BUFFERS_PYTHON_IMPLEMENTATION=python python las_scheduler.py --simulate --load 1 --exp-prefix test
+## Key Abstractions
 
-```
+| Abstraction | Role | Input | Output |
+|---|---|---|---|
+| **Job Admission Policy** | Gate-keep newly arriving jobs | new-jobs, ClusterState, JobState | accepted-jobs |
+| **Cluster Management** | Track node add / remove / failure | new-nodes, ClusterState | — |
+| **Job Scheduling Policy** | Decide *which* jobs run this round | ClusterState, JobState | job-priority-list |
+| **Job Placement Policy** | Decide *where* each job runs | priority-list, ClusterState, JobState | allocations, preemptions |
+| **Job Launch & Preemption** | Start / checkpoint-resume jobs | allocations, ClusterState, JobState | — |
+| **Metric Collection** | Gather per-iteration / system metrics | JobState, ClusterState | — |
+| **Workload Generation** | Synthesize job arrivals for simulation | trace config | job stream |
 
-Make sure only one instance of each is running on a machine/docker container. We use fixed GRPC ports to communicate, if more than one are launched there could be some unintended consequences.
+---
 
+## Implemented Schedulers
 
-##### Cluster mode
-On the node where we are running the scheduler
+| Scheduler | Policy Type | Modules Modified | LOC Added | Source |
+|---|---|---|---|---|
+| **FIFO** | First In First Out | Scheduling | 12 | Philly [ATC '19] |
+| **LAS** | Least Attained Service | Scheduling | 12 | — |
+| **SRTF** | Shortest Remaining Time First | Scheduling | ~30 | — |
+| **Tiresias** | Discrete-LAS + Placement | Scheduling, Placement | 295 | NSDI '19 |
+| **Optimus** | Marginal-Gain + Loss | Scheduling, Placement, Metric | 246 | EuroSys '18 |
+| **Gavel** | Heterogeneity-Aware LAS | Scheduling, Placement, Metric | 539 | OSDI '20 |
+| **Pollux** | Max-Goodput (elastic) | Scheduling, Metric, Workload | 1157 | OSDI '21 |
+| **Themis** | Finish-Time Fairness | Scheduling, Metric | 745 | NSDI '20 |
+| **Synergy** | Resource-Sensitive FIFO | Scheduling, Placement, Workload | 1137 | OSDI '22 |
 
-```
-PROTOCOL_BUFFERS_PYTHON_IMPLEMENTATION=python python las_scheduler.py --expe-prefix cluster_run
-```
+### Admission Policies
 
-On each node in the cluster launch 
-```
-PROTOCOL_BUFFERS_PYTHON_IMPLEMENTATION=python python node_manager.py --ipaddr ip_address_scheduler
- ```
-In certain cases you would want to specifically give the interface you want the node manager to bind. For ex- on AWS to bind to the local ip for communication you might want to select eth0, similarly on Cloudlab the preferred interface will be enp94s0f0.
-In those cases launch node_manager in the following way. 
+| Policy | File | Description |
+|---|---|---|
+| Accept All | `admission_control/accept_all.py` | Accept every incoming job |
+| Load-Based Accept | `admission_control/load_based_accept.py` | Admit jobs until GPU demand reaches a configurable threshold (e.g., 1.2×, 1.4×) |
 
-```
-PROTOCOL_BUFFERS_PYTHON_IMPLEMENTATION=python python node_manager.py --ipaddr ip_address_scheduler --interface interface_name
-```
+### Placement Policies
 
+| Policy | File | Description |
+|---|---|---|
+| Consolidated | `placement/consolidated.py` | Maximize intra-node consolidation |
+| Application-Determined | `placement/placement.py` | Respect per-job placement preference |
+| Synergy | `placement/synergy_placement.py` | CPU + Memory aware placement |
 
-### Details for reproducing results for artifacts
-These are instructions for reproducing artifacts for Blox.
-#### Installation 
-Blox uses gRpc, Matplotlib to communicate and Plot several collected Metric. 
-We suggest the users to create a virtual environment to install the dependencies.
-```
+---
+
+## Installation
+
+### Prerequisites
+
+- Python 3.8 – 3.10 (tested on 3.9)
+- `conda` (recommended) or `virtualenv`
+
+### Create Environment & Install Dependencies
+
+```bash
+# Create conda environment
+conda create -n blox python=3.9 -y
+conda activate blox
+
+# Core dependencies
 pip install grpcio
+pip install grpcio-tools
 pip install matplotlib
 pip install pandas==1.3.0
-pip install grpcio-tools
+pip install numpy==1.23.5         # required: pandas 1.3.0 is incompatible with numpy >= 2.0
+
+# Cluster Mode only (optional)
+pip install redis
 ```
 
-###### Running Blox Code
-To perform simulation.
-In one terminal window.
-```
-PROTOCOL_BUFFERS_PYTHON_IMPLEMENTATION=python python simulator.py --cluster-job-log ./cluster_job_log --sim-type trace-synthetic --jobs-per-hour 6 --exp-prefix test
-```
-In second terminal window. 
-```
-PROTOCOL_BUFFERS_PYTHON_IMPLEMENTATION=python python blox_new_flow_multi_run.py --simulate --load 6 --exp-prefix test
-```
-The above experiment will take around 8hrs to run and will generate CDF, JCT and runtime for Fifo, LAS and Optimus Scheduler as in Figure 6. 
+> **Note:** All simulator / scheduler commands require the environment variable prefix
+> `PROTOCOL_BUFFERS_PYTHON_IMPLEMENTATION=python` because the pre-generated gRPC stubs
+> use the legacy protobuf descriptor API.
 
+---
 
-For running LAS scheduler with different acceptance policy. This will provide Avg JCTs for Figure 12 and Figure 13.
+## Quick Start — Simulation Mode
 
+Blox simulation requires **two terminal windows**: one for the Simulator (job generator + cluster emulator) and one for the Scheduler (scheduling logic).
 
+### 1. LAS Scheduler (simplest example)
 
-Replicating only Figure 12
-
-In one terminal 
-```
-PROTOCOL_BUFFERS_PYTHON_IMPLEMENTATION=python python simulator_acceptance_policy.py --cluster-job-log ./cluster_job_log --sim-type trace-synthetic --jobs-per-hour 6 --exp-prefix test
-```
-In second terminal 
-```
-PROTOCOL_BUFFERS_PYTHON_IMPLEMENTATION=python python blox_new_flow_multi_run.py --simulate --load 6 --exp-prefix test
+**Terminal 1 — Simulator:**
+```bash
+cd /path/to/blox
+PROTOCOL_BUFFERS_PYTHON_IMPLEMENTATION=python \
+  python simulator_simple.py \
+    --cluster-job-log ./trace-data/cluster_job_log \
+    --sim-type trace-synthetic \
+    --jobs-per-hour 1 \
+    --exp-prefix las_test
 ```
 
-
-
-For running LAS scheduler with different acceptance policy. This will provide Avg JCTs for Figure 12 and Figure 13.
-In one terminal 
-```
-PROTOCOL_BUFFERS_PYTHON_IMPLEMENTATION=python python simulator_dual_load.py --cluster-job-log ./cluster_job_log --sim-type trace-synthetic --jobs-per-hour 6 --exp-prefix test
-```
-In second terminal 
-```
-PROTOCOL_BUFFERS_PYTHON_IMPLEMENTATION=python python blox_new_flow_multi_run.py --simulate --load 6 --exp-prefix test
+**Terminal 2 — Scheduler:**
+```bash
+cd /path/to/blox
+PROTOCOL_BUFFERS_PYTHON_IMPLEMENTATION=python \
+  python las_scheduler.py \
+    --simulate \
+    --load 1 \
+    --exp-prefix las_test
 ```
 
+> **Important:** Ensure `--exp-prefix` matches across both commands.
+> Only one simulator + scheduler pair per machine (default gRPC port: 50050). See [Parallel Simulation](#parallel-simulations) for running multiple.
 
-#### Running Multiple Solutions in Parallel 
-Blox supports running multiple simulations on the same machine. The authors will need to specify the port numbers correctly. 
-Here is an example to run multiple simulations. Run the following commands in different terminals. 
+### 2. Running Multiple Schedulers (FIFO, LAS, Optimus)
 
-Running First simulation.
-```
-python simulator_simple.py --cluster-job-log ./cluster_job_log --sim-type trace-synthetic --jobs-per-hour 1 --exp-prefix test --simulator-rpc-port 50511
-```
-```
-python las_scheduler.py --simulate --load 1 --exp-prefix test --simulator-rpc-port 50511
+**Terminal 1 — Simulator (multi-scheduler):**
+```bash
+PROTOCOL_BUFFERS_PYTHON_IMPLEMENTATION=python \
+  python simulator.py \
+    --cluster-job-log ./trace-data/cluster_job_log \
+    --sim-type trace-synthetic \
+    --jobs-per-hour 6 \
+    --exp-prefix multi_test
 ```
 
-Running Second Simulation.
+**Terminal 2 — Multi-Scheduler Runner:**
+```bash
+PROTOCOL_BUFFERS_PYTHON_IMPLEMENTATION=python \
+  PYTHONPATH=.:$PYTHONPATH \
+  python blox_examples/blox_new_flow_multi_run.py \
+    --simulate \
+    --load 6 \
+    --exp-prefix multi_test
 ```
-python simulator_simple.py --cluster-job-log ./cluster_job_log --sim-type trace-synthetic --jobs-per-hour 1 --exp-prefix test --simulator-rpc-port 50501
-```
-```
-python las_scheduler.py --simulate --load 1 --exp-prefix test --simulator-rpc-port 50501
-```
-#### Running cluster experiments in Blox
-Blox allows users to run experiments on the real cluster. However, running experiments on real cluster requires additional setup.
 
-First on a node launch the scheduler you will like to run. For example - 
-```
-python las_scheduler_cluster.py --round-duration 30 --start-id-track 0 --stop-id-track 10
-```
-The above command will launch the cluster scheduler. 
+> This takes ~8 hours and generates CDF, JCT, and runtime metrics for FIFO, LAS, and Optimus.
 
-Next on each node which you plan to run the jobs on, start redis-server and launch the job-manager.
+---
+
+## Experiment Reproduction (Paper Figures)
+
+All figure reproduction commands follow the two-terminal pattern. **Trace file** is located at `./trace-data/cluster_job_log`.
+
+### Figure 6 & 7 — Scheduling Policy Comparison (JCT & Responsiveness)
+
+| Terminal | Command |
+|---|---|
+| **T1** (Simulator) | `PROTOCOL_BUFFERS_PYTHON_IMPLEMENTATION=python python simulator.py --cluster-job-log ./trace-data/cluster_job_log --sim-type trace-synthetic --jobs-per-hour 6 --exp-prefix fig6` |
+| **T2** (Scheduler) | `PROTOCOL_BUFFERS_PYTHON_IMPLEMENTATION=python PYTHONPATH=.:$PYTHONPATH python blox_examples/blox_new_flow_multi_run.py --simulate --load 6 --exp-prefix fig6` |
+
+Expected runtime: ~8 hours. Outputs: CDF of JCT, Average Responsiveness for FIFO / Tiresias / Optimus.
+
+### Figure 12 — Composing Admission + Scheduling (Acceptance Policy)
+
+| Terminal | Command |
+|---|---|
+| **T1** (Simulator) | `PROTOCOL_BUFFERS_PYTHON_IMPLEMENTATION=python PYTHONPATH=.:$PYTHONPATH python simulator_runner/simulator_acceptance_policy.py --cluster-job-log ./trace-data/cluster_job_log --sim-type trace-synthetic --jobs-per-hour 6 --exp-prefix fig12` |
+| **T2** (Scheduler) | `PROTOCOL_BUFFERS_PYTHON_IMPLEMENTATION=python PYTHONPATH=.:$PYTHONPATH python blox_examples/blox_new_flow_multi_run.py --simulate --load 6 --exp-prefix fig12` |
+
+### Figure 12 & 13 — Dual Load with Admission Control
+
+| Terminal | Command |
+|---|---|
+| **T1** (Simulator) | `PROTOCOL_BUFFERS_PYTHON_IMPLEMENTATION=python python simulator_dual_load.py --cluster-job-log ./trace-data/cluster_job_log --sim-type trace-synthetic --jobs-per-hour 6 --exp-prefix fig13` |
+| **T2** (Scheduler) | `PROTOCOL_BUFFERS_PYTHON_IMPLEMENTATION=python PYTHONPATH=.:$PYTHONPATH python blox_examples/blox_new_flow_multi_run.py --simulate --load 6 --exp-prefix fig13` |
+
+### Figure 14 & 15 — Automatic Scheduler Synthesizer
+
+| Terminal | Command |
+|---|---|
+| **T1** (Simulator) | `PROTOCOL_BUFFERS_PYTHON_IMPLEMENTATION=python python simulator_dual_load.py --cluster-job-log ./trace-data/cluster_job_log --sim-type trace-synthetic --jobs-per-hour 6 --exp-prefix fig14` |
+| **T2** (Scheduler) | `PROTOCOL_BUFFERS_PYTHON_IMPLEMENTATION=python PYTHONPATH=.:simulator_runner:$PYTHONPATH python blox_examples/blox_new_flow_dynamic_policy.py --simulate --load 6 --exp-prefix fig14` |
+
+> **Note:** `blox_new_flow_dynamic_policy.py` depends on `predict_simulation` module in `simulator_runner/`.
+
+### Figure 15a — Bursty Load (Small/Large Jobs)
+
+| Terminal | Command |
+|---|---|
+| **T1** (Simulator) | `PROTOCOL_BUFFERS_PYTHON_IMPLEMENTATION=python PYTHONPATH=.:$PYTHONPATH python simulator_runner/simulator_dual_load_small_large.py --cluster-job-log ./trace-data/cluster_job_log --sim-type trace-synthetic --jobs-per-hour 6 --exp-prefix fig15a` |
+| **T2** (Scheduler) | `PROTOCOL_BUFFERS_PYTHON_IMPLEMENTATION=python PYTHONPATH=.:simulator_runner:$PYTHONPATH python blox_examples/blox_new_flow_dynamic_policy.py --simulate --load 6 --exp-prefix fig15a` |
+
+---
+
+## Advanced Usage
+
+### Parallel Simulations
+
+Run multiple simulations on the same machine by specifying different gRPC ports:
+
+```bash
+# Simulation A (port 50511)
+PROTOCOL_BUFFERS_PYTHON_IMPLEMENTATION=python \
+  python simulator_simple.py \
+    --cluster-job-log ./trace-data/cluster_job_log \
+    --sim-type trace-synthetic --jobs-per-hour 1 \
+    --exp-prefix simA --simulator-rpc-port 50511
+
+PROTOCOL_BUFFERS_PYTHON_IMPLEMENTATION=python \
+  python las_scheduler.py \
+    --simulate --load 1 \
+    --exp-prefix simA --simulator-rpc-port 50511
+
+# Simulation B (port 50501) — in separate terminals
+PROTOCOL_BUFFERS_PYTHON_IMPLEMENTATION=python \
+  python simulator_simple.py \
+    --cluster-job-log ./trace-data/cluster_job_log \
+    --sim-type trace-synthetic --jobs-per-hour 1 \
+    --exp-prefix simB --simulator-rpc-port 50501
+
+PROTOCOL_BUFFERS_PYTHON_IMPLEMENTATION=python \
+  python las_scheduler.py \
+    --simulate --load 1 \
+    --exp-prefix simB --simulator-rpc-port 50501
 ```
-redis-server
+
+### Cluster Mode (Real Deployment)
+
+Cluster mode requires additional setup: `redis-server` on each worker node.
+
+```bash
+# Additional dependency
+pip install redis
+
+# 1. Scheduler node
+PROTOCOL_BUFFERS_PYTHON_IMPLEMENTATION=python \
+  python las_scheduler_cluster.py \
+    --round-duration 30 \
+    --start-id-track 0 \
+    --stop-id-track 10
+
+# 2. Each worker node
+redis-server                              # start Redis first
+PROTOCOL_BUFFERS_PYTHON_IMPLEMENTATION=python \
+  python node_manager.py \
+    --ipaddr <scheduler_ip> \
+    --interface <network_interface>        # e.g., eth0, enp94s0f0
 ```
-Post starting redis-server, you need to launch the node manager.
+
+Use `ip a` to find the appropriate network interface.
+
+### Implementing a New Scheduler
+
+```python
+from blox import ClusterState, JobState, BloxManager
+import schedulers, admission_control
+from placement import placement
+
+# 1. Define your policies
+admission_policy = admission_control.acceptAll(args)
+scheduling_policy = schedulers.Las(args)       # ← swap your policy here
+placement_policy = placement.JobPlacement(args)
+
+# 2. Scheduling loop
+blox_mgr = BloxManager(args)
+cluster_state = ClusterState(blox_mgr, args)
+job_state = JobState(blox_mgr, args)
+
+while not blox_mgr.terminate:
+    blox_mgr.update_cluster(cluster_state)
+    blox_mgr.update_metrics(cluster_state, job_state)
+    blox_mgr.prune_completed_jobs(cluster_state, job_state)
+
+    new_jobs = blox_mgr.pop_wait_queue(args.simulate)
+    accepted = admission_policy.accept(new_jobs, cluster_state, job_state)
+    job_state.add_new_jobs(accepted)
+
+    schedule = scheduling_policy.schedule(job_state, cluster_state)
+    to_launch, to_suspend = placement_policy.place(schedule, cluster_state, job_state)
+    blox_mgr.exec_jobs(to_launch, to_suspend, cluster_state, job_state)
+```
+
+For a complete working example, see `las_scheduler.py`.
+
+---
+
+## Project Structure
 
 ```
-python node_manager.py --ipaddr {ip_addr_of_scheduler} --interface {network_interface_to_use}
+blox/
+├── blox/                    # Core library
+│   ├── blox_manager.py      #   BloxManager — central orchestrator
+│   ├── cluster_state.py     #   ClusterState data structure
+│   ├── job_state.py         #   JobState data structure
+│   ├── utils.py             #   Utility functions
+│   └── deployment/          #   gRPC stubs, server/client implementations
+├── schedulers/              # Scheduling policies (FIFO, LAS, SRTF, Optimus, Tiresias, …)
+├── placement/               # Placement policies (Consolidated, Synergy, …)
+├── admission_control/       # Admission policies (AcceptAll, LoadBased, …)
+├── workload/                # Workload trace parsing & job generation
+├── models/                  # Per-model profiling data (ResNet, BERT, LSTM, …)
+├── blox_examples/           # Multi-scheduler & dynamic-policy example scripts
+├── simulator_runner/        # Extended simulator variants & prediction modules
+├── trace-data/              # Philly cluster trace (cluster_job_log)
+├── simulator.py             # Main multi-scheduler simulator
+├── simulator_simple.py      # Single-scheduler simulator
+├── simulator_dual_load.py   # Dual-load simulator (bursty workloads)
+├── las_scheduler.py         # LAS scheduler entry point
+├── las_scheduler_cluster.py # LAS scheduler for cluster mode
+├── srtf_scheduler.py        # SRTF scheduler entry point
+└── node_manager.py          # Worker node manager (cluster mode)
 ```
-For starting the node manager, we need two mandatory arguments, the IP Address of the scheduler and the network interface you want to use the node manager to use. 
-To get the network interface you can run `ip a`.
 
-Finally you need to send the jobs to the the scheduler. For an example of how to submit jobs you can look [here](https://github.com/msr-fiddle/blox/blob/main/blox/deployment/job_submit_script.py).
+---
 
-To launch a job on the cluster there are two mandatory fields to blox.
-First is the launch_command, launch_command gives the command to launch.
-Next you can pass any command line arguments with Blox, by using the launch_params key, as done in the job_submit_script.py.
-For each application blox also sets following environment variables. 
-For multiple jobs blox will launch the command multiple times. However, with differnt environment variables.
-The users are responsible to configure the environment variables themselves. Following is the enviroment variable to query, and their description. 
+## FAQ
+
+<details>
+<summary><b>Q: I get <code>TypeError: Descriptors cannot be created directly</code></b></summary>
+
+This occurs because the pre-generated gRPC stubs use the legacy protobuf API. **Always** prefix your commands with:
+```bash
+PROTOCOL_BUFFERS_PYTHON_IMPLEMENTATION=python
 ```
-local_gpu_id : specifies the local gpu id this job is running
-master_ip_address: in case of a distributed job this is the master-ip-address to use.
-world_size: total number of workers running this command
-dist_rank: rank of the current process
-job_id: job id assigned to this particular job by blox
-local_accessible_gpu: all gpus that can accessed by this job. This is especially useful with CUDA_VISIBLE_DEVICES.
-``` 
+</details>
+
+<details>
+<summary><b>Q: <code>ValueError: numpy.dtype size changed</code> when importing pandas</b></summary>
+
+`pandas==1.3.0` is binary-incompatible with `numpy >= 2.0`. Fix:
+```bash
+pip install numpy==1.23.5
+```
+</details>
+
+<details>
+<summary><b>Q: Simulator starts but scheduler gets empty config (load=-1)</b></summary>
+
+The trace file path is wrong. Use `--cluster-job-log ./trace-data/cluster_job_log` (not `./cluster_job_log`).
+</details>
+
+<details>
+<summary><b>Q: <code>ModuleNotFoundError: No module named 'schedulers'</code> when running scripts in <code>blox_examples/</code></b></summary>
+
+Scripts in subdirectories need the project root on PYTHONPATH:
+```bash
+PYTHONPATH=.:$PYTHONPATH python blox_examples/blox_new_flow_multi_run.py ...
+```
+</details>
+
+<details>
+<summary><b>Q: Can I run multiple simulations on the same machine?</b></summary>
+
+Yes. Use `--simulator-rpc-port` to assign different ports. See [Parallel Simulations](#parallel-simulations).
+</details>
+
+<details>
+<summary><b>Q: <code>ModuleNotFoundError: No module named 'redis'</code></b></summary>
+
+`redis` is only needed for **Cluster Mode**. Install it with `pip install redis`.
+</details>
+
+---
+
+## Citation
+
+```bibtex
+@inproceedings{agarwal2024blox,
+  title     = {Blox: A Modular Toolkit for Deep Learning Schedulers},
+  author    = {Agarwal, Saurabh and Phanishayee, Amar and Venkataraman, Shivaram},
+  booktitle = {Proceedings of the European Conference on Computer Systems (EuroSys)},
+  year      = {2024}
+}
+```
+
+---
+
+## License
+
+This project is licensed under the [MIT License](LICENSE.txt).

@@ -1,0 +1,195 @@
+Retrieving notices: - \ | / - \ | / - \ done
+Channels:
+ - defaults
+Platform: linux-64
+Collecting package metadata (repodata.json): ...working... done
+Solving environment: ...working... done
+
+
+==> WARNING: A newer version of conda exists. <==
+    current version: 25.1.1
+    latest version: 26.1.1
+
+Please update conda by running
+
+    $ conda update -n base -c defaults conda
+
+
+
+## Package Plan ##
+
+  environment location: /disk2/futianhao/software2/all_conda_env/fth_bs_conda/envs/blox-qoder
+
+  added / updated specs:
+    - python=3.9
+
+
+The following packages will be downloaded:
+
+    package                    |            build
+    ---------------------------|-----------------
+    openssl-3.5.5              |       h1b28b03_0         5.5 MB
+    pip-26.0.1                 |     pyhc872135_0         1.1 MB
+    ------------------------------------------------------------
+                                           Total:         6.7 MB
+
+The following NEW packages will be INSTALLED:
+
+  _libgcc_mutex      pkgs/main/linux-64::_libgcc_mutex-0.1-main 
+  _openmp_mutex      pkgs/main/linux-64::_openmp_mutex-5.1-1_gnu 
+  bzip2              pkgs/main/linux-64::bzip2-1.0.8-h5eee18b_6 
+  ca-certificates    pkgs/main/linux-64::ca-certificates-2025.12.2-h06a4308_0 
+  expat              pkgs/main/linux-64::expat-2.7.4-h7354ed3_0 
+  ld_impl_linux-64   pkgs/main/linux-64::ld_impl_linux-64-2.44-h153f514_2 
+  libexpat           pkgs/main/linux-64::libexpat-2.7.4-h7354ed3_0 
+  libffi             pkgs/main/linux-64::libffi-3.4.4-h6a678d5_1 
+  libgcc             pkgs/main/linux-64::libgcc-15.2.0-h69a1729_7 
+  libgcc-ng          pkgs/main/linux-64::libgcc-ng-15.2.0-h166f726_7 
+  libgomp            pkgs/main/linux-64::libgomp-15.2.0-h4751f2c_7 
+  libnsl             pkgs/main/linux-64::libnsl-2.0.0-h5eee18b_0 
+  libstdcxx          pkgs/main/linux-64::libstdcxx-15.2.0-h39759b7_7 
+  libstdcxx-ng       pkgs/main/linux-64::libstdcxx-ng-15.2.0-hc03a8fd_7 
+  libuuid            pkgs/main/linux-64::libuuid-1.41.5-h5eee18b_0 
+  libxcb             pkgs/main/linux-64::libxcb-1.17.0-h9b100fa_0 
+  libzlib            pkgs/main/linux-64::libzlib-1.3.1-hb25bd0a_0 
+  ncurses            pkgs/main/linux-64::ncurses-6.5-h7934f7d_0 
+  openssl            pkgs/main/linux-64::openssl-3.5.5-h1b28b03_0 
+  pip                pkgs/main/noarch::pip-26.0.1-pyhc872135_0 
+  pthread-stubs      pkgs/main/linux-64::pthread-stubs-0.3-h0ce48e5_1 
+  python             pkgs/main/linux-64::python-3.9.25-h0dcde21_1 
+  readline           pkgs/main/linux-64::readline-8.3-hc2a1206_0 
+  setuptools         pkgs/main/linux-64::setuptools-80.9.0-py39h06a4308_0 
+  sqlite             pkgs/main/linux-64::sqlite-3.51.1-he0a8d7e_0 
+  tk                 pkgs/main/linux-64::tk-8.6.15-h54e0aa7_0 
+  tzdata             pkgs/main/noarch::tzdata-2025c-he532380_0 
+  wheel              pkgs/main/linux-64::wheel-0.45.1-py39h06a4308_0 
+  xorg-libx11        pkgs/main/linux-64::xorg-libx11-1.8.12-h9b100fa_1 
+  xorg-libxau        pkgs/main/linux-64::xorg-libxau-1.0.12-h9b100fa_0 
+  xorg-libxdmcp      pkgs/main/linux-64::xorg-libxdmcp-1.1.5-h9b100fa_0 
+  xorg-xorgproto     pkgs/main/linux-64::xorg-xorgproto-2024.1-h5eee18b_1 
+  xz                 pkgs/main/linux-64::xz-5.6.4-h5eee18b_1 
+  zlib               pkgs/main/linux-64::zlib-1.3.1-hb25bd0a_0 
+
+
+
+Downloading and Extracting Packages: ...working...openssl-3.5.5        | 5.5 MB    |            |   0% 
+pip-26.0.1           | 1.1 MB    |            |   0% [A
+pip-26.0.1           | 1.1 MB    | 1          |   1% [Aopenssl-3.5.5        | 5.5 MB    |            |   0% 
+pip-26.0.1           | 1.1 MB    | 5          |   6% [Aopenssl-3.5.5        | 5.5 MB    | 1          |   1% 
+pip-26.0.1           | 1.1 MB    | 9          |  10% [Aopenssl-3.5.5        | 5.5 MB    | 1          |   2% 
+pip-26.0.1           | 1.1 MB    | #9         |  19% [Aopenssl-3.5.5        | 5.5 MB    | 3          |   4% 
+pip-26.0.1           | 1.1 MB    | ##4        |  25% [Aopenssl-3.5.5        | 5.5 MB    | 5          |   5% 
+pip-26.0.1           | 1.1 MB    | ###6       |  36% [Aopenssl-3.5.5        | 5.5 MB    | 7          |   7% 
+pip-26.0.1           | 1.1 MB    | #####2     |  53% [Aopenssl-3.5.5        | 5.5 MB    | #          |  11% 
+pip-26.0.1           | 1.1 MB    | #######3   |  74% [Aopenssl-3.5.5        | 5.5 MB    | #5         |  15% 
+pip-26.0.1           | 1.1 MB    | ########## | 100% [Aopenssl-3.5.5        | 5.5 MB    | ##1        |  21% 
+pip-26.0.1           | 1.1 MB    | ########## | 100% [A
+pip-26.0.1           | 1.1 MB    | ########## | 100% [Aopenssl-3.5.5        | 5.5 MB    | ###        |  31% openssl-3.5.5        | 5.5 MB    | ####2      |  42% openssl-3.5.5        | 5.5 MB    | #####5     |  55% openssl-3.5.5        | 5.5 MB    | ########3  |  84% openssl-3.5.5        | 5.5 MB    | ########## | 100% openssl-3.5.5        | 5.5 MB    | ########## | 100% openssl-3.5.5        | 5.5 MB    | ########## | 100%                                                      
+                                                     [A done
+Preparing transaction: / - done
+Verifying transaction: | / - \ | / - \ | / done
+Executing transaction: \ | / - \ | / - \ | / - \ | / - \ | / - \ done
+#
+# To activate this environment, use
+#
+#     $ conda activate blox-qoder
+#
+# To deactivate an active environment, use
+#
+#     $ conda deactivate
+
+Looking in indexes: https://mirrors.aliyun.com/pypi/simple, https://pypi.ngc.nvidia.com
+Looking in indexes: https://mirrors.aliyun.com/pypi/simple, https://pypi.ngc.nvidia.com
+WARNING: Retrying (Retry(total=4, connect=None, read=None, redirect=None, status=None)) after connection broken by 'ReadTimeoutError("HTTPSConnectionPool(host='developer.download.nvidia.com', port=443): Read timed out. (read timeout=15)")': /compute/redist/grpcio/
+Collecting grpcio
+  Downloading https://mirrors.aliyun.com/pypi/packages/68/2f/42a52d78bdbdb3f1310ed690a3511cd004740281ca75d300b7bd6d9d3de3/grpcio-1.78.0-cp39-cp39-manylinux2014_x86_64.manylinux_2_17_x86_64.whl (6.7 MB)
+     ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 6.7/6.7 MB 14.7 MB/s  0:00:00
+Collecting grpcio-tools
+  Downloading https://mirrors.aliyun.com/pypi/packages/bd/d2/f2d2f613e88c2d6882d30061e2e13e70f006d9a266742f5c1bb8b7aa4167/grpcio_tools-1.78.0-cp39-cp39-manylinux2014_x86_64.manylinux_2_17_x86_64.whl (2.7 MB)
+     ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 2.7/2.7 MB 15.0 MB/s  0:00:00
+Collecting matplotlib
+  Downloading https://mirrors.aliyun.com/pypi/packages/5d/a7/bb01188fb4013d34d274caf44a2f8091255b0497438e8b6c0a7c1710c692/matplotlib-3.9.4-cp39-cp39-manylinux_2_17_x86_64.manylinux2014_x86_64.whl (8.3 MB)
+     ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 8.3/8.3 MB 14.3 MB/s  0:00:00
+Collecting pandas==1.3.0
+  Downloading https://mirrors.aliyun.com/pypi/packages/48/be/8f88b521216f57139547f7520f53432e516cff741bf8de15bff3643e2b1d/pandas-1.3.0-cp39-cp39-manylinux_2_5_x86_64.manylinux1_x86_64.whl (10.6 MB)
+     ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 10.6/10.6 MB 13.7 MB/s  0:00:00
+Collecting numpy>=1.17.3 (from pandas==1.3.0)
+  Downloading https://mirrors.aliyun.com/pypi/packages/b9/14/78635daab4b07c0930c919d451b8bf8c164774e6a3413aed04a6d95758ce/numpy-2.0.2-cp39-cp39-manylinux_2_17_x86_64.manylinux2014_x86_64.whl (19.5 MB)
+     ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 19.5/19.5 MB 12.1 MB/s  0:00:01
+Collecting python-dateutil>=2.7.3 (from pandas==1.3.0)
+  Downloading https://mirrors.aliyun.com/pypi/packages/ec/57/56b9bcc3c9c6a792fcbaf139543cee77261f3651ca9da0c93f5c1221264b/python_dateutil-2.9.0.post0-py2.py3-none-any.whl (229 kB)
+Collecting pytz>=2017.3 (from pandas==1.3.0)
+  Downloading https://mirrors.aliyun.com/pypi/packages/10/99/781fe0c827be2742bcc775efefccb3b048a3a9c6ce9aec0cbf4a101677e5/pytz-2026.1.post1-py2.py3-none-any.whl (510 kB)
+Collecting typing-extensions~=4.12 (from grpcio)
+  Downloading https://mirrors.aliyun.com/pypi/packages/18/67/36e9267722cc04a6b9f15c7f3441c2363321a3ea07da7ae0c0707beb2a9c/typing_extensions-4.15.0-py3-none-any.whl (44 kB)
+Collecting protobuf<7.0.0,>=6.31.1 (from grpcio-tools)
+  Downloading https://mirrors.aliyun.com/pypi/packages/9b/53/a9443aa3ca9ba8724fdfa02dd1887c1bcd8e89556b715cfbacca6b63dbec/protobuf-6.33.5-cp39-abi3-manylinux2014_x86_64.whl (323 kB)
+Requirement already satisfied: setuptools>=77.0.1 in ./all_conda_env/fth_bs_conda/envs/blox-qoder/lib/python3.9/site-packages (from grpcio-tools) (80.9.0)
+Collecting contourpy>=1.0.1 (from matplotlib)
+  Downloading https://mirrors.aliyun.com/pypi/packages/05/11/57335544a3027e9b96a05948c32e566328e3a2f84b7b99a325b7a06d2b06/contourpy-1.3.0-cp39-cp39-manylinux_2_17_x86_64.manylinux2014_x86_64.whl (321 kB)
+Collecting cycler>=0.10 (from matplotlib)
+  Downloading https://mirrors.aliyun.com/pypi/packages/e7/05/c19819d5e3d95294a6f5947fb9b9629efb316b96de511b418c53d245aae6/cycler-0.12.1-py3-none-any.whl (8.3 kB)
+Collecting fonttools>=4.22.0 (from matplotlib)
+  Downloading https://mirrors.aliyun.com/pypi/packages/45/bb/363364f052a893cebd3d449588b21244a9d873620fda03ad92702d2e1bc7/fonttools-4.60.2-cp39-cp39-manylinux2014_x86_64.manylinux_2_17_x86_64.whl (4.8 MB)
+     ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 4.8/4.8 MB 14.4 MB/s  0:00:00
+Collecting kiwisolver>=1.3.1 (from matplotlib)
+  Downloading https://mirrors.aliyun.com/pypi/packages/21/b1/40655f6c3fa11ce740e8a964fa8e4c0479c87d6a7944b95af799c7a55dfe/kiwisolver-1.4.7-cp39-cp39-manylinux_2_12_x86_64.manylinux2010_x86_64.whl (1.6 MB)
+     ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 1.6/1.6 MB 10.9 MB/s  0:00:00
+WARNING: Retrying (Retry(total=4, connect=None, read=None, redirect=None, status=None)) after connection broken by 'ReadTimeoutError("HTTPSConnectionPool(host='developer.download.nvidia.com', port=443): Read timed out. (read timeout=15)")': /compute/redist/packaging/
+Collecting packaging>=20.0 (from matplotlib)
+  Downloading https://mirrors.aliyun.com/pypi/packages/b7/b9/c538f279a4e237a006a2c98387d081e9eb060d203d8ed34467cc0f0b9b53/packaging-26.0-py3-none-any.whl (74 kB)
+Collecting pillow>=8 (from matplotlib)
+  Downloading https://mirrors.aliyun.com/pypi/packages/a5/a0/98a3630f0b57f77bae67716562513d3032ae70414fcaf02750279c389a9e/pillow-11.3.0-cp39-cp39-manylinux_2_27_x86_64.manylinux_2_28_x86_64.whl (6.6 MB)
+     ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 6.6/6.6 MB 14.2 MB/s  0:00:00
+Collecting pyparsing>=2.3.1 (from matplotlib)
+  Downloading https://mirrors.aliyun.com/pypi/packages/10/bd/c038d7cc38edc1aa5bf91ab8068b63d4308c66c4c8bb3cbba7dfbc049f9c/pyparsing-3.3.2-py3-none-any.whl (122 kB)
+Collecting importlib-resources>=3.2.0 (from matplotlib)
+  Downloading https://mirrors.aliyun.com/pypi/packages/a4/ed/1f1afb2e9e7f38a545d628f864d562a5ae64fe6f7a10e28ffb9b185b4e89/importlib_resources-6.5.2-py3-none-any.whl (37 kB)
+Collecting zipp>=3.1.0 (from importlib-resources>=3.2.0->matplotlib)
+  Downloading https://mirrors.aliyun.com/pypi/packages/2e/54/647ade08bf0db230bfea292f893923872fd20be6ac6f53b2b936ba839d75/zipp-3.23.0-py3-none-any.whl (10 kB)
+Collecting six>=1.5 (from python-dateutil>=2.7.3->pandas==1.3.0)
+  Downloading https://mirrors.aliyun.com/pypi/packages/b7/ce/149a00dd41f10bc29e5921b496af8b574d8413afcd5e30dfa0ed46c2cc5e/six-1.17.0-py2.py3-none-any.whl (11 kB)
+Installing collected packages: pytz, zipp, typing-extensions, six, pyparsing, protobuf, pillow, packaging, numpy, kiwisolver, fonttools, cycler, python-dateutil, importlib-resources, grpcio, contourpy, pandas, matplotlib, grpcio-tools
+
+Successfully installed contourpy-1.3.0 cycler-0.12.1 fonttools-4.60.2 grpcio-1.78.0 grpcio-tools-1.78.0 importlib-resources-6.5.2 kiwisolver-1.4.7 matplotlib-3.9.4 numpy-2.0.2 packaging-26.0 pandas-1.3.0 pillow-11.3.0 protobuf-6.33.5 pyparsing-3.3.2 python-dateutil-2.9.0.post0 pytz-2026.1.post1 six-1.17.0 typing-extensions-4.15.0 zipp-3.23.0
+WARNING: Running pip as the 'root' user can result in broken permissions and conflicting behaviour with the system package manager, possibly rendering your system unusable. It is recommended to use a virtual environment instead: https://pip.pypa.io/warnings/venv. Use the --root-user-action option if you know what you are doing and want to suppress this warning.
+Looking in indexes: https://mirrors.aliyun.com/pypi/simple, https://pypi.ngc.nvidia.com
+Looking in indexes: https://mirrors.aliyun.com/pypi/simple, https://pypi.ngc.nvidia.com
+WARNING: Retrying (Retry(total=4, connect=None, read=None, redirect=None, status=None)) after connection broken by 'ReadTimeoutError("HTTPSConnectionPool(host='developer.download.nvidia.com', port=443): Read timed out. (read timeout=15)")': /compute/redist/numpy/
+Collecting numpy==1.23.5
+  Downloading https://mirrors.aliyun.com/pypi/packages/4c/b9/038abd6fbd67b05b03cb1af590cfc02b7f1e5a37af7ac6a868f5093c29f5/numpy-1.23.5-cp39-cp39-manylinux_2_17_x86_64.manylinux2014_x86_64.whl (17.1 MB)
+     ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 17.1/17.1 MB 15.6 MB/s  0:00:01
+Installing collected packages: numpy
+  Attempting uninstall: numpy
+    Found existing installation: numpy 2.0.2
+    Uninstalling numpy-2.0.2:
+      Successfully uninstalled numpy-2.0.2
+Successfully installed numpy-1.23.5
+WARNING: Running pip as the 'root' user can result in broken permissions and conflicting behaviour with the system package manager, possibly rendering your system unusable. It is recommended to use a virtual environment instead: https://pip.pypa.io/warnings/venv. Use the --root-user-action option if you know what you are doing and want to suppress this warning.
+===== Final Environment Summary =====
+Date: Tue Mar  3 18:50:55 CST 2026
+Python: Python 3.9.25
+Package             Version
+------------------- ------------
+contourpy           1.3.0
+cycler              0.12.1
+fonttools           4.60.2
+grpcio              1.78.0
+grpcio-tools        1.78.0
+importlib_resources 6.5.2
+kiwisolver          1.4.7
+matplotlib          3.9.4
+numpy               1.23.5
+packaging           26.0
+pandas              1.3.0
+pillow              11.3.0
+pip                 26.0.1
+protobuf            3.20.3
+pyparsing           3.3.2
+python-dateutil     2.9.0.post0
+pytz                2026.1.post1
+setuptools          80.9.0
+six                 1.17.0
+typing_extensions   4.15.0
+wheel               0.45.1
+zipp                3.23.0
